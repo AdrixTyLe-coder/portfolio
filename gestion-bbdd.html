@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Laboratorio interactivo de MySQL con vistas, consultas agrupadas con INNER JOIN y diseño de esquema relacional.">
+    <meta name="theme-color" content="#0a0a0a">
+    <title>Laboratorio MySQL | Adrián Santos</title>
+
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%230a0a0a'/%3E%3Cpath d='M32 11 10 51h11l5-9h12l5 9h11L32 11Zm0 15 4.2 8h-8.4L32 26Z' fill='%23f5f5f5'/%3E%3C/svg%3E">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-surface: #141414;
+            --bg-surface-elevated: #1a1a1a;
+            --bg-code-bar: #111111;
+
+            --accent: #3b82f6;
+            --accent-hover: #60a5fa;
+            --accent-ink: #ffffff;
+            --accent-soft: rgba(59, 130, 246, 0.12);
+
+            --text-primary: #f5f5f5;
+            --text-secondary: #a3a3a3;
+            --text-muted: #737373;
+
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-medium: rgba(255, 255, 255, 0.14);
+            --border-strong: rgba(255, 255, 255, 0.28);
+
+            --syn-keyword: #60a5fa;
+            --syn-type: #e5e5e5;
+            --syn-string: #93c5fd;
+            --syn-literal: #fbbf24;
+            --syn-comment: #666666;
+            --syn-punct: #8a8a8a;
+
+            --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+            --container-max: 1200px;
+            --radius-xs: 4px;
+            --radius-sm: 6px;
+            --radius-md: 8px;
+
+            --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+            --transition-fast: 160ms var(--ease-out);
+            --transition-base: 240ms var(--ease-out);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            font-size: 16px;
+            background-color: var(--bg-primary);
+            color-scheme: dark;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        a { color: inherit; text-decoration: none; }
+        button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+
+        ::selection { background-color: var(--accent); color: var(--accent-ink); }
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-xs); }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-primary); }
+        ::-webkit-scrollbar-thumb { background: #262626; border-radius: var(--radius-xs); }
+        ::-webkit-scrollbar-thumb:hover { background: #3a3a3a; }
+
+        .container {
+            width: 100%;
+            max-width: var(--container-max);
+            margin-inline: auto;
+            padding-inline: 1.75rem;
+        }
+
+        /* Header */
+        .topbar {
+            background-color: var(--bg-primary);
+            border-bottom: 1px solid var(--border-subtle);
+            padding-block: 1.15rem;
+        }
+
+        .topbar__inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem 1.5rem;
+        }
+
+        .topbar__back {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: var(--font-mono);
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+            padding: 0.42rem 0.75rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-subtle);
+            background-color: var(--bg-surface);
+            transition: color var(--transition-fast), border-color var(--transition-fast);
+        }
+
+        .topbar__back:hover {
+            color: var(--text-primary);
+            border-color: var(--border-strong);
+        }
+
+        .topbar__meta {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .topbar__title {
+            font-size: 0.96rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .topbar__tag {
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            font-weight: 500;
+            color: var(--accent-hover);
+            background-color: var(--accent-soft);
+            padding: 0.22rem 0.6rem;
+            border-radius: var(--radius-xs);
+        }
+
+        /* Main */
+        .lab {
+            flex: 1;
+            padding-block: 2.75rem 3.75rem;
+        }
+
+        .lab__intro {
+            margin-bottom: 2rem;
+        }
+
+        .lab__heading {
+            font-size: clamp(1.75rem, 3vw, 2.3rem);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1.15;
+            margin-bottom: 0.55rem;
+        }
+
+        .lab__subtitle {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            max-width: 70ch;
+        }
+
+        .workspace {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        /* Barra de pestañas SQL */
+        .panel-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding-right: 1rem;
+            background-color: var(--bg-code-bar);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .tabs {
+            display: flex;
+            align-items: stretch;
+            min-width: 0;
+            overflow-x: auto;
+        }
+
+        .tab {
+            position: relative;
+            padding: 0.88rem 1.25rem;
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            border-right: 1px solid var(--border-subtle);
+            white-space: nowrap;
+            transition: color var(--transition-fast), background-color var(--transition-fast);
+        }
+
+        .tab:hover {
+            color: var(--text-primary);
+            background-color: rgba(255, 255, 255, 0.025);
+        }
+
+        .tab.is-active {
+            color: var(--text-primary);
+            background-color: var(--bg-surface);
+        }
+
+        .tab.is-active::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background-color: var(--accent);
+        }
+
+        .panel-bar__badge {
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .sql-editor {
+            padding: 1.4rem 1.5rem;
+            font-family: var(--font-mono);
+            font-size: 0.86rem;
+            line-height: 1.72;
+            overflow-x: auto;
+            min-height: 255px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .code-line {
+            display: grid;
+            grid-template-columns: 1.8rem minmax(0, 1fr);
+            gap: 0.9rem;
+            white-space: pre;
+        }
+
+        .code-line__num {
+            color: #4a4a4a;
+            text-align: right;
+            user-select: none;
+            font-size: 0.75rem;
+        }
+
+        .tok-kw { color: var(--syn-keyword); }
+        .tok-type { color: var(--syn-type); font-weight: 500; }
+        .tok-str { color: var(--syn-string); }
+        .tok-lit { color: var(--syn-literal); }
+        .tok-cmt { color: var(--syn-comment); font-style: italic; }
+        .tok-pun { color: var(--syn-punct); }
+
+        .editor-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.9rem 1.25rem;
+            padding: 0.95rem 1.35rem;
+            background-color: var(--bg-code-bar);
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .editor-actions__desc {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+        }
+
+        .btn-run {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.65rem 1.25rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--accent-ink);
+            background-color: var(--accent);
+            border-radius: var(--radius-sm);
+            transition: background-color var(--transition-fast);
+        }
+
+        .btn-run:hover { background-color: var(--accent-hover); }
+        .btn-run svg { width: 14px; height: 14px; }
+
+        /* Result Grid */
+        .result-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            padding: 0.9rem 1.35rem;
+            background-color: var(--bg-code-bar);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .result-bar__title {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .result-bar__status {
+            font-family: var(--font-mono);
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            padding: 0.2rem 0.6rem;
+            border-radius: var(--radius-xs);
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .result-bar__status.is-executed {
+            color: var(--accent-hover);
+            background-color: var(--accent-soft);
+            border-color: rgba(59, 130, 246, 0.24);
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .result-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: var(--font-mono);
+            font-size: 0.83rem;
+            text-align: left;
+        }
+
+        .result-table th {
+            padding: 0.85rem 1.35rem;
+            font-size: 0.74rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            background-color: rgba(255, 255, 255, 0.015);
+            border-bottom: 1px solid var(--border-subtle);
+            white-space: nowrap;
+        }
+
+        .result-table td {
+            padding: 0.95rem 1.35rem;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border-subtle);
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .result-table tbody tr:last-child td { border-bottom: none; }
+        .result-table tbody tr:hover td { background-color: rgba(255, 255, 255, 0.02); }
+
+        .result-table .cell-muted { color: var(--text-secondary); }
+        .result-table .cell-accent { color: var(--accent-hover); font-weight: 500; }
+
+        .empty-state {
+            padding: 2.25rem 1.5rem;
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        /* Footer */
+        .footer {
+            background-color: var(--bg-primary);
+            border-top: 1px solid var(--border-subtle);
+            padding-block: 1.6rem;
+        }
+
+        .footer__inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .footer__brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .brand__mark {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            display: grid;
+            place-items: center;
+        }
+
+        .brand__logo { width: 19px; height: 19px; }
+        .footer__name { font-size: 0.9rem; font-weight: 600; color: var(--text-primary); }
+        .footer__copy { font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); }
+
+        @media (max-width: 640px) {
+            .container { padding-inline: 1.15rem; }
+            .lab { padding-block: 2rem 3rem; }
+            .tab { padding: 0.75rem 0.9rem; font-size: 0.75rem; }
+            .panel-bar__badge { display: none; }
+            .sql-editor { padding: 1.05rem; font-size: 0.74rem; line-height: 1.6; min-height: 220px; }
+            .result-table th, .result-table td { padding: 0.75rem 0.95rem; font-size: 0.76rem; }
+            .btn-run { width: 100%; }
+        }
+    </style>
+</head>
+
+<body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+            <symbol id="logo-as" viewBox="0 0 100 100">
+                <path d="M50 10 38 32 54 58h24L50 10Zm0 16 14 24H52l-7-12 5-12Z" fill="#f5f5f5" />
+                <path d="M34 38 10 82h14l7-13h17l-5-9H36l5-9 18 31h14L34 38Z" fill="#f5f5f5" />
+                <path d="M56 58h26l8 14-12 10H54l6-9h15l3-4H62l-6-11Z" fill="#f5f5f5" />
+            </symbol>
+        </defs>
+    </svg>
+
+    <header class="topbar">
+        <div class="container topbar__inner">
+            <a href="./index.html" class="topbar__back">← Volver al portfolio</a>
+            <div class="topbar__meta">
+                <span class="topbar__title">Modelado y Consultas SQL</span>
+                <span class="topbar__tag">MySQL 8</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="lab">
+        <div class="container">
+            <div class="lab__intro">
+                <h1 class="lab__heading">Laboratorio de Bases de Datos MySQL</h1>
+                <p class="lab__subtitle">
+                    Selección de scripts en MySQL para modelado relacional, vistas agregadas con INNER JOIN y consultas filtradas con cálculo salarial.
+                </p>
+            </div>
+
+            <div class="workspace">
+                <section class="card" aria-label="Editor de scripts MySQL">
+                    <div class="panel-bar">
+                        <div class="tabs" role="tablist" aria-label="Scripts MySQL disponibles">
+                            <button type="button" class="tab is-active" role="tab" id="tab-resumen"
+                                aria-selected="true" data-script="resumen">
+                                resumen_departamentos.sql
+                            </button>
+                            <button type="button" class="tab" role="tab" id="tab-rendimiento"
+                                aria-selected="false" data-script="rendimiento">
+                                rendimiento_empleados.sql
+                            </button>
+                            <button type="button" class="tab" role="tab" id="tab-esquema"
+                                aria-selected="false" data-script="esquema">
+                                esquema_relacional.sql
+                            </button>
+                        </div>
+                        <span class="panel-bar__badge">MySQL / InnoDB</span>
+                    </div>
+
+                    <div class="sql-editor" id="sql-editor" role="region" aria-label="Código SQL seleccionado"></div>
+
+                    <div class="editor-actions">
+                        <p class="editor-actions__desc" id="script-desc"></p>
+                        <button type="button" class="btn-run" id="btn-run">
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                            </svg>
+                            <span>Ejecutar consulta</span>
+                        </button>
+                    </div>
+                </section>
+
+                <section class="card" aria-label="Resultados de la consulta">
+                    <div class="result-bar">
+                        <h2 class="result-bar__title">Result Grid</h2>
+                        <span class="result-bar__status" id="result-status">Pendiente de ejecución</span>
+                    </div>
+
+                    <div class="table-wrap" id="result-wrap">
+                        <p class="empty-state">Pulsa "Ejecutar consulta" para ver el resultado del script seleccionado.</p>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer__inner">
+            <a href="./index.html" class="footer__brand" aria-label="Volver al portfolio de Adrián Santos">
+                <span class="brand__mark">
+                    <svg class="brand__logo" aria-hidden="true"><use href="#logo-as" /></svg>
+                </span>
+                <span class="footer__name">Adrián Santos</span>
+            </a>
+            <p class="footer__copy">&copy; 2026 Adrián Santos</p>
+        </div>
+    </footer>
+
+    <script>
+        (() => {
+            const scripts = {
+                resumen: {
+                    description: 'Vista en MySQL que agrupa empleados por departamento con conteo y salario medio redondeado.',
+                    lines: [
+                        '<span class="tok-kw">CREATE VIEW</span> <span class="tok-type">v_resumen_departamentos</span> <span class="tok-kw">AS</span>',
+                        '<span class="tok-kw">SELECT</span> d.nombre <span class="tok-kw">AS</span> departamento<span class="tok-pun">,</span>',
+                        '       <span class="tok-kw">COUNT</span><span class="tok-pun">(</span>e.id<span class="tok-pun">)</span> <span class="tok-kw">AS</span> total_empleados<span class="tok-pun">,</span>',
+                        '       <span class="tok-kw">ROUND</span><span class="tok-pun">(</span><span class="tok-kw">AVG</span><span class="tok-pun">(</span>e.salario<span class="tok-pun">),</span> <span class="tok-lit">2</span><span class="tok-pun">)</span> <span class="tok-kw">AS</span> salario_medio',
+                        '<span class="tok-kw">FROM</span> departamentos d',
+                        '<span class="tok-kw">INNER JOIN</span> empleados e <span class="tok-kw">ON</span> e.departamento_id <span class="tok-pun">=</span> d.id',
+                        '<span class="tok-kw">GROUP BY</span> d.id<span class="tok-pun">,</span> d.nombre',
+                        '<span class="tok-kw">ORDER BY</span> salario_medio <span class="tok-kw">DESC</span><span class="tok-pun">;</span>'
+                    ],
+                    status: '4 filas devueltas (0,004 s)',
+                    headers: ['departamento', 'total_empleados', 'salario_medio'],
+                    rows: [
+                        ['Desarrollo Backend', '6', '2.840,00 €'],
+                        ['Aplicaciones Multiplataforma', '5', '2.690,00 €'],
+                        ['Sistemas y Redes', '4', '2.450,00 €'],
+                        ['Soporte Técnico', '3', '2.050,00 €']
+                    ],
+                    accentCol: 2
+                },
+                rendimiento: {
+                    description: 'Consulta filtrada por rendimiento alto con cálculo de bonus del 10 % y ordenación descendente.',
+                    lines: [
+                        '<span class="tok-kw">SELECT</span> e.id <span class="tok-kw">AS</span> emp_id<span class="tok-pun">,</span>',
+                        '       e.nombre<span class="tok-pun">,</span>',
+                        '       d.nombre <span class="tok-kw">AS</span> departamento<span class="tok-pun">,</span>',
+                        '       e.salario <span class="tok-kw">AS</span> salario_base<span class="tok-pun">,</span>',
+                        '       <span class="tok-kw">ROUND</span><span class="tok-pun">(</span>e.salario <span class="tok-pun">*</span> <span class="tok-lit">1.10</span><span class="tok-pun">,</span> <span class="tok-lit">2</span><span class="tok-pun">)</span> <span class="tok-kw">AS</span> salario_con_bonus',
+                        '<span class="tok-kw">FROM</span> empleados e',
+                        '<span class="tok-kw">INNER JOIN</span> departamentos d <span class="tok-kw">ON</span> d.id <span class="tok-pun">=</span> e.departamento_id',
+                        '<span class="tok-kw">WHERE</span> e.rendimiento <span class="tok-pun">=</span> <span class="tok-str">\'ALTO\'</span>',
+                        '<span class="tok-kw">ORDER BY</span> salario_con_bonus <span class="tok-kw">DESC</span><span class="tok-pun">;</span>'
+                    ],
+                    status: '3 filas devueltas (0,003 s)',
+                    headers: ['emp_id', 'nombre', 'departamento', 'salario_base', 'salario_con_bonus'],
+                    rows: [
+                        ['104', 'Carlos Mendoza', 'Desarrollo Backend', '3.100,00 €', '3.410,00 €'],
+                        ['109', 'Lucía Conde', 'Aplicaciones Multiplataforma', '2.850,00 €', '3.135,00 €'],
+                        ['112', 'Martín Silva', 'Sistemas y Redes', '2.600,00 €', '2.860,00 €']
+                    ],
+                    accentCol: 4
+                },
+                esquema: {
+                    description: 'Definición DDL de las tablas departamentos y empleados con clave primaria y clave foránea en MySQL.',
+                    lines: [
+                        '<span class="tok-kw">CREATE TABLE</span> <span class="tok-type">departamentos</span> <span class="tok-pun">(</span>',
+                        '    id <span class="tok-kw">INT AUTO_INCREMENT PRIMARY KEY</span><span class="tok-pun">,</span>',
+                        '    nombre <span class="tok-kw">VARCHAR</span><span class="tok-pun">(</span><span class="tok-lit">80</span><span class="tok-pun">)</span> <span class="tok-kw">NOT NULL UNIQUE</span>',
+                        '<span class="tok-pun">);</span>',
+                        '',
+                        '<span class="tok-kw">CREATE TABLE</span> <span class="tok-type">empleados</span> <span class="tok-pun">(</span>',
+                        '    id <span class="tok-kw">INT AUTO_INCREMENT PRIMARY KEY</span><span class="tok-pun">,</span>',
+                        '    nombre <span class="tok-kw">VARCHAR</span><span class="tok-pun">(</span><span class="tok-lit">100</span><span class="tok-pun">)</span> <span class="tok-kw">NOT NULL</span><span class="tok-pun">,</span>',
+                        '    salario <span class="tok-kw">DECIMAL</span><span class="tok-pun">(</span><span class="tok-lit">10</span><span class="tok-pun">,</span> <span class="tok-lit">2</span><span class="tok-pun">)</span> <span class="tok-kw">NOT NULL</span><span class="tok-pun">,</span>',
+                        '    rendimiento <span class="tok-kw">ENUM</span><span class="tok-pun">(</span><span class="tok-str">\'ALTO\'</span><span class="tok-pun">,</span> <span class="tok-str">\'MEDIO\'</span><span class="tok-pun">,</span> <span class="tok-str">\'BAJO\'</span><span class="tok-pun">)</span> <span class="tok-kw">DEFAULT</span> <span class="tok-str">\'MEDIO\'</span><span class="tok-pun">,</span>',
+                        '    departamento_id <span class="tok-kw">INT NOT NULL</span><span class="tok-pun">,</span>',
+                        '    <span class="tok-kw">CONSTRAINT</span> fk_empleados_departamento',
+                        '        <span class="tok-kw">FOREIGN KEY</span> <span class="tok-pun">(</span>departamento_id<span class="tok-pun">)</span> <span class="tok-kw">REFERENCES</span> departamentos<span class="tok-pun">(</span>id<span class="tok-pun">)</span>',
+                        '<span class="tok-pun">);</span>'
+                    ],
+                    status: '2 tablas verificadas / 0 errores (0,008 s)',
+                    headers: ['tabla', 'clave_primaria', 'clave_foranea', 'motor', 'estado'],
+                    rows: [
+                        ['departamentos', 'id (AUTO_INCREMENT)', '-', 'InnoDB', 'OK'],
+                        ['empleados', 'id (AUTO_INCREMENT)', 'departamento_id -> departamentos(id)', 'InnoDB', 'OK']
+                    ],
+                    accentCol: 4
+                }
+            };
+
+            let currentKey = 'resumen';
+
+            const editorEl = document.getElementById('sql-editor');
+            const descEl = document.getElementById('script-desc');
+            const statusEl = document.getElementById('result-status');
+            const wrapEl = document.getElementById('result-wrap');
+            const tabs = document.querySelectorAll('[data-script]');
+
+            const renderCode = (lines) => {
+                editorEl.innerHTML = lines.map((html, idx) => {
+                    const num = String(idx + 1).padStart(2, '0');
+                    return `<div class="code-line"><span class="code-line__num">${num}</span><span>${html}</span></div>`;
+                }).join('');
+            };
+
+            const resetResults = () => {
+                statusEl.textContent = 'Pendiente de ejecución';
+                statusEl.classList.remove('is-executed');
+                wrapEl.innerHTML = '<p class="empty-state">Pulsa "Ejecutar consulta" para ver el resultado del script seleccionado.</p>';
+            };
+
+            const selectScript = (key) => {
+                if (!scripts[key]) return;
+                currentKey = key;
+
+                tabs.forEach((tab) => {
+                    const isSelected = tab.getAttribute('data-script') === key;
+                    tab.classList.toggle('is-active', isSelected);
+                    tab.setAttribute('aria-selected', String(isSelected));
+                });
+
+                renderCode(scripts[key].lines);
+                descEl.textContent = scripts[key].description;
+                resetResults();
+            };
+
+            const runQuery = () => {
+                const data = scripts[currentKey];
+                statusEl.textContent = data.status;
+                statusEl.classList.add('is-executed');
+
+                const thead = `<thead><tr>${data.headers.map((h) => `<th>${h}</th>`).join('')}</tr></thead>`;
+                const tbody = `<tbody>${data.rows.map((row) => {
+                    const cells = row.map((cell, i) => {
+                        const cls = i === data.accentCol ? ' class="cell-accent"' : (i === 0 ? '' : ' class="cell-muted"');
+                        return `<td${cls}>${cell}</td>`;
+                    }).join('');
+                    return `<tr>${cells}</tr>`;
+                }).join('')}</tbody>`;
+
+                wrapEl.innerHTML = `<table class="result-table">${thead}${tbody}</table>`;
+            };
+
+            tabs.forEach((tab, index) => {
+                tab.addEventListener('click', () => selectScript(tab.getAttribute('data-script')));
+                tab.addEventListener('keydown', (e) => {
+                    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                        e.preventDefault();
+                        const next = tabs[(index + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+                        selectScript(next.getAttribute('data-script'));
+                        next.focus();
+                    }
+                });
+            });
+
+            document.getElementById('btn-run').addEventListener('click', runQuery);
+
+            selectScript('resumen');
+        })();
+    </script>
+</body>
+
+</html>
