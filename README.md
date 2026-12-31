@@ -25,7 +25,7 @@ Portfolio personal publicado en GitHub Pages. Reúne mi perfil como Técnico en 
 ├── index.html                  # Página principal del portfolio
 ├── simulador-bancario.html     # Laboratorio interactivo de Java / POO
 ├── gestion-bbdd.html           # Laboratorio interactivo de MySQL
-├── cv-adrian.pdf               # Currículum descargable en PDF
+├── cv-adrian-santos.pdf        # Currículum descargable en PDF
 ├── README.md                   # Documentación del repositorio
 └── img/
     ├── logo-as.png             # Logo personal AS (fondo transparente)
