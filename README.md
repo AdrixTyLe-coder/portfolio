@@ -6,10 +6,11 @@ Portfolio personal publicado en GitHub Pages. Reúne mi perfil como Técnico en 
 
 ## Proyectos incluidos
 
-1. **Generador de Presupuestos** — Aplicación web para crear presupuestos con guardado automático en `LocalStorage` y exportación lista para imprimir en A4. ([Ver proyecto](https://adrixtyle-coder.github.io/gestor-presupuestos/))
-2. **Analista de Intención IA** — Extensión de Chrome que analiza texto seleccionado mediante la API de Groq para identificar intención, tono y puntos clave. ([Ver repositorio](https://github.com/AdrixTyLe-coder/analista-intencion-chrome-extension))
-3. **Simulador Bancario (Java / POO)** — Laboratorio interactivo (`simulador-bancario.html`) basado en programación orientada a objetos en Java con control de saldo, validación de importes y manejo de `SaldoInsuficienteException`.
-4. **Laboratorio MySQL** — Entorno interactivo (`gestion-bbdd.html`) enfocado en diseño de esquemas relacionales, normalización, vistas y consultas agrupadas con `INNER JOIN`.
+1. **Tour Virtual 3D · IES Chan do Monte** — Recorrido interactivo web en 3D y fotográfico de un centro educativo completo (React, Three.js, Tailwind CSS, Vite). ([Abrir tour 3D](https://tour-chan-do-monte.netlify.app/))
+2. **Generador de Presupuestos** — Aplicación web para crear presupuestos con guardado automático en `LocalStorage` y exportación lista para imprimir en A4. ([Ver proyecto](https://adrixtyle-coder.github.io/gestor-presupuestos/))
+3. **Analista de Intención IA** — Extensión de Chrome que analiza texto seleccionado mediante la API de Groq para identificar intención, tono y puntos clave. ([Ver repositorio](https://github.com/AdrixTyLe-coder/analista-intencion-chrome-extension))
+4. **Simulador Bancario (Java / POO)** — Laboratorio interactivo (`simulador-bancario.html`) basado en programación orientada a objetos en Java con control de saldo, validación de importes y manejo de `SaldoInsuficienteException`.
+5. **Laboratorio MySQL** — Entorno interactivo (`gestion-bbdd.html`) enfocado en diseño de esquemas relacionales, normalización, vistas y consultas agrupadas con `INNER JOIN`.
 
 ## Stack utilizado
 
@@ -27,6 +28,7 @@ Portfolio personal publicado en GitHub Pages. Reúne mi perfil como Técnico en 
 ├── cv-adrian.pdf               # Currículum descargable en PDF
 ├── README.md                   # Documentación del repositorio
 └── img/
+    ├── tour-chan-do-monte.png  # Captura del Tour Virtual 3D · IES Chan do Monte
     ├── presupuesto.png         # Captura del Generador de Presupuestos
     ├── analista-ia.png         # Captura de Analista de Intención IA
     ├── cuenta_bancaria.png     # Captura del Simulador Bancario
