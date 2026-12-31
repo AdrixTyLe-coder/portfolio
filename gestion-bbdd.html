@@ -9,8 +9,8 @@
     <meta name="theme-color" content="#0a0a0a">
     <title>Laboratorio MySQL | Adrián Santos</title>
 
-    <link rel="icon" type="image/svg+xml"
-        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%230a0a0a'/%3E%3Cpath d='M32 11 10 51h11l5-9h12l5 9h11L32 11Zm0 15 4.2 8h-8.4L32 26Z' fill='%23f5f5f5'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/png" href="./img/favicon.png">
+    <link rel="apple-touch-icon" href="./img/favicon.png">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -432,7 +432,7 @@
             place-items: center;
         }
 
-        .brand__logo { width: 19px; height: 19px; }
+        .brand__logo { width: 21px; height: 21px; object-fit: contain; }
         .footer__name { font-size: 0.9rem; font-weight: 600; color: var(--text-primary); }
         .footer__copy { font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); }
 
@@ -449,16 +449,6 @@
 </head>
 
 <body>
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-        <defs>
-            <symbol id="logo-as" viewBox="0 0 100 100">
-                <path d="M50 10 38 32 54 58h24L50 10Zm0 16 14 24H52l-7-12 5-12Z" fill="#f5f5f5" />
-                <path d="M34 38 10 82h14l7-13h17l-5-9H36l5-9 18 31h14L34 38Z" fill="#f5f5f5" />
-                <path d="M56 58h26l8 14-12 10H54l6-9h15l3-4H62l-6-11Z" fill="#f5f5f5" />
-            </symbol>
-        </defs>
-    </svg>
-
     <header class="topbar">
         <div class="container topbar__inner">
             <a href="./index.html" class="topbar__back">← Volver al portfolio</a>
@@ -529,7 +519,7 @@
         <div class="container footer__inner">
             <a href="./index.html" class="footer__brand" aria-label="Volver al portfolio de Adrián Santos">
                 <span class="brand__mark">
-                    <svg class="brand__logo" aria-hidden="true"><use href="#logo-as" /></svg>
+                    <img src="./img/logo-as.png" alt="" class="brand__logo" aria-hidden="true">
                 </span>
                 <span class="footer__name">Adrián Santos</span>
             </a>

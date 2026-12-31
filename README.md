@@ -28,6 +28,8 @@ Portfolio personal publicado en GitHub Pages. Reúne mi perfil como Técnico en 
 ├── cv-adrian.pdf               # Currículum descargable en PDF
 ├── README.md                   # Documentación del repositorio
 └── img/
+    ├── logo-as.png             # Logo personal AS (fondo transparente)
+    ├── favicon.png             # Favicon AS del portfolio
     ├── tour-chan-do-monte.png  # Captura del Tour Virtual 3D · IES Chan do Monte
     ├── presupuesto.png         # Captura del Generador de Presupuestos
     ├── analista-ia.png         # Captura de Analista de Intención IA
